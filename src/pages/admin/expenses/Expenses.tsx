@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { getErrorMessage } from "@/api/axios";
 import {
@@ -23,6 +24,9 @@ import Loader from "@/components/common/Loader";
 import Modal from "@/components/common/Modal";
 import Badge from "@/components/common/Badge";
 import ExpenseFormModal from "@/components/expenses/ExpenseFormModal";
+import ExpenseCategories from "./ExpenseCategories";
+import { Tabs } from "@/components/ui/Tabs";
+import type { IconName } from "@/components/ui/icons";
 import { formatDate } from "@/utils/formatDate";
 import { formatCurrency } from "@/utils/formatCurrency";
 
@@ -69,6 +73,14 @@ export default function Expenses() {
   const [saving, setSaving] = useState(false);
 
   const [cards, setCards] = useState({ month: 0, pettyMonth: 0, fy: 0, largest: "" });
+
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") || "expenses";
+  const setTab = (t: string) => {
+    const next = new URLSearchParams(params);
+    next.set("tab", t);
+    setParams(next);
+  };
 
   useEffect(() => {
     getExpenseCategories()
@@ -308,9 +320,23 @@ export default function Expenses() {
 
   return (
     <div>
+      <Tabs
+        tabs={[
+          { id: "expenses", label: "Expenses", icon: "receipt" as IconName },
+          { id: "categories", label: "Categories", icon: "list" as IconName },
+        ]}
+        activeTab={tab}
+        onChange={setTab}
+      />
+      {tab === "categories" ? (
+        <div className="mt-2">
+          <ExpenseCategories />
+        </div>
+      ) : (
+        <>
       <PageHeader
         title="Expenses"
-        subtitle={`Showing ${expenses.length} of ${total} expenses`}
+        subtitle="Record and manage society expenses with vouchers and bills."
         actions={
           <Button
             leftIcon="plus"
@@ -380,8 +406,8 @@ export default function Expenses() {
           />
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-slate-500">
-              Active total (this page): <span className="font-medium text-slate-900">{formatCurrency(totals.amount)}</span> ·{" "}
-              {totals.count} records
+              {total} expenses · Active total (this page):{" "}
+              <span className="font-medium text-slate-900">{formatCurrency(totals.amount)}</span> · {totals.count} records
             </p>
             <div className="flex gap-2">
               <Button variant="secondary" size="sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>
@@ -431,6 +457,8 @@ export default function Expenses() {
         </p>
         <Input label="Reason *" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason for cancellation" />
       </Modal>
+        </>
+      )}
     </div>
   );
 }

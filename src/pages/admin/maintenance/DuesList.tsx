@@ -291,7 +291,7 @@ export default function DuesList() {
     <div>
       <PageHeader
         title="Maintenance Dues"
-        subtitle={`Showing ${dues.length} of ${total} dues`}
+        subtitle="All maintenance dues for a financial year, with status and late fees."
         actions={
           <Button onClick={() => navigate("/admin/payments/new")} leftIcon="plus">
             Record Payment

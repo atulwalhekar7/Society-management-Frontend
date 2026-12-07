@@ -179,7 +179,7 @@ export default function Payments() {
     <div>
       <PageHeader
         title="Payments"
-        subtitle={`Showing ${payments.length} of ${total} payments`}
+        subtitle="Payments and receipts recorded against dues, shares and other income."
         actions={<Button leftIcon="plus" onClick={() => navigate("/admin/payments/new")}>Record Payment</Button>}
       />
 
@@ -225,7 +225,8 @@ export default function Payments() {
           />
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-slate-500">
-              Active total (this page): <span className="font-medium text-slate-900">{formatCurrency(activeTotal)}</span>
+              {total} payments · Active total (this page):{" "}
+              <span className="font-medium text-slate-900">{formatCurrency(activeTotal)}</span>
             </p>
             <div className="flex gap-2">
               <Button variant="secondary" size="sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>

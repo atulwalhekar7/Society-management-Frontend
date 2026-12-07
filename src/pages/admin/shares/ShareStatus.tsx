@@ -197,7 +197,7 @@ export default function ShareStatus() {
     <div>
       <PageHeader
         title="Shares"
-        subtitle={`Showing ${shares.length} of ${total} share records`}
+        subtitle="Share payments and certificates tracked per house."
         actions={
           <Button leftIcon="plus" onClick={openInit}>
             Initialize shares for all houses

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useSocietySlug } from "@/hooks/useSocietySlug";
 import { useAuth } from "@/context/AuthContext";
@@ -12,6 +12,7 @@ interface NavItem {
   icon?: IconName;
   end?: boolean;
   section?: string;
+  group?: string;
   disabled?: boolean;
   soon?: boolean;
 }
@@ -23,6 +24,7 @@ interface PanelLayoutProps {
   siteName?: string | null;
   siteLogo?: string | null;
   subtitle?: string;
+  topBarAction?: ReactNode;
 }
 
 const sidebarGroups: Record<string, { label: string; icon: IconName }> = {
@@ -42,6 +44,7 @@ export default function PanelLayout({
   siteName,
   siteLogo,
   subtitle = "Society Admin",
+  topBarAction,
 }: PanelLayoutProps) {
   const { user, logout } = useAuth();
   const { loading: slugLoading, error: slugError, retry: retrySlug } = useSocietySlug();
@@ -54,6 +57,7 @@ export default function PanelLayout({
     .sort((a, b) => b.length - a.length)[0];
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
   const handleLogout = () => {
     logout();
@@ -94,6 +98,35 @@ export default function PanelLayout({
   });
 
   const sectionOrder = ["Overview", "Society", "Finance", "Communication", "Website", "Settings", "SuperAdmin"];
+
+  const renderItem = (item: NavItem) => {
+    const isExactActive = location.pathname === item.to;
+    const active = item.to === bestMatch;
+    return (
+      <NavLink
+        key={item.to}
+        to={item.to}
+        end={item.end}
+        className={`
+            flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all
+            ${active
+              ? "bg-indigo-50 text-indigo-600"
+              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}
+            ${item.disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : ""}
+          `}
+        aria-current={isExactActive ? "page" : undefined}
+        aria-disabled={item.disabled}
+      >
+        <Icon name={(item.icon || "file") as IconName} size={18} className="flex-shrink-0" />
+        {!sidebarCollapsed && (
+          <>
+            <span className="truncate">{item.label}</span>
+            {item.soon && <Badge variant="amber">Soon</Badge>}
+          </>
+        )}
+      </NavLink>
+    );
+  };
 
   return (
     <div className="flex min-h-screen bg-slate-50">
@@ -148,37 +181,42 @@ export default function PanelLayout({
             .map((section) => {
               const group = sidebarGroups[section];
               const items = groupedLinks[section];
+              const ungrouped = items.filter((i) => !i.group);
+              const groupNames = Array.from(
+                new Set(items.filter((i) => i.group).map((i) => i.group as string))
+              );
               return (
                 <div key={section} className={sidebarCollapsed ? "hidden" : "block"}>
                   <p className="mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
                     {group?.label || section}
                   </p>
-                  {items.map((item) => {
-                    const isExactActive = location.pathname === item.to;
-                    const active = item.to === bestMatch;
+                  {ungrouped.map(renderItem)}
+                  {groupNames.map((g) => {
+                    const gKey = `${section}:${g}`;
+                    const isCollapsed = !!collapsedGroups[gKey];
                     return (
-                      <NavLink
-                        key={item.to}
-                        to={item.to}
-                        end={item.end}
-                        className={`
-                            flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all
-                            ${active
-                              ? "bg-indigo-50 text-indigo-600"
-                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}
-                            ${item.disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : ""}
-                          `}
-                        aria-current={isExactActive ? "page" : undefined}
-                        aria-disabled={item.disabled}
-                      >
-                        <Icon name={(item.icon || "file") as IconName} size={18} className="flex-shrink-0" />
-                        {!sidebarCollapsed && (
-                          <>
-                            <span className="truncate">{item.label}</span>
-                            {item.soon && <Badge variant="amber">Soon</Badge>}
-                          </>
+                      <div key={g}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCollapsedGroups((prev) => ({ ...prev, [gKey]: !prev[gKey] }))
+                          }
+                          className="flex w-full items-center gap-1 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition-colors"
+                          aria-expanded={!isCollapsed}
+                        >
+                          <Icon
+                            name={isCollapsed ? "chevronRight" : "chevronDown"}
+                            size={14}
+                            className="flex-shrink-0"
+                          />
+                          <span className="truncate">{g}</span>
+                        </button>
+                        {!isCollapsed && (
+                          <div className="space-y-0.5">
+                            {items.filter((i) => i.group === g).map(renderItem)}
+                          </div>
                         )}
-                      </NavLink>
+                      </div>
                     );
                   })}
                 </div>
@@ -229,6 +267,7 @@ export default function PanelLayout({
           </div>
 
           <div className="flex items-center gap-3 ml-auto">
+            {topBarAction}
             {user?.role === "admin" && (
               <button
                 onClick={siteSlug ? handleViewWebsite : retrySlug}

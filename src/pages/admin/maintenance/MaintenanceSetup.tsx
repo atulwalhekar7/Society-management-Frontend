@@ -163,7 +163,7 @@ export default function MaintenanceSetup() {
     <div className="mx-auto max-w-4xl">
       <PageHeader
         title="Maintenance Setup"
-        subtitle="Configure maintenance for a financial year, then generate dues for all houses."
+        subtitle="One-time yearly setup: amounts per house type, late fee, then Generate dues."
       />
 
       <Card className="mb-5">

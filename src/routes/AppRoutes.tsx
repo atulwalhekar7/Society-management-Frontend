@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import ProtectedRoute, { homeForRole } from "./ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
 import AdminPanel from "@/layouts/AdminPanel";
@@ -20,14 +20,8 @@ import RecordPayment from "@/pages/admin/maintenance/RecordPayment";
 import Payments from "@/pages/admin/maintenance/Payments";
 import ShareStatus from "@/pages/admin/shares/ShareStatus";
 import ReportsIndex from "@/pages/admin/reports/ReportsIndex";
-import PendingReport from "@/pages/admin/reports/PendingReport";
-import Defaulters from "@/pages/admin/reports/Defaulters";
-import CollectionReport from "@/pages/admin/reports/CollectionReport";
-import TopPayers from "@/pages/admin/reports/TopPayers";
 import Expenses from "@/pages/admin/expenses/Expenses";
-import ExpenseCategories from "@/pages/admin/expenses/ExpenseCategories";
 import Incomes from "@/pages/admin/expenses/Incomes";
-import IncomeExpense from "@/pages/admin/reports/IncomeExpense";
 import TenantList from "@/pages/admin/tenants/TenantList";
 import TenantDetail from "@/pages/admin/tenants/TenantDetail";
 import VehicleList from "@/pages/admin/vehicles/VehicleList";
@@ -77,16 +71,13 @@ const adminLinks = [
   { to: "/admin/house-types", label: "House Types", icon: "grid" as IconName, section: "Society" },
   { to: "/admin/tenants", label: "Tenants", icon: "users" as IconName, section: "Society" },
   { to: "/admin/vehicles", label: "Vehicles", icon: "car" as IconName, section: "Society" },
-  { to: "/admin/maintenance", label: "Maintenance", icon: "wallet" as IconName, section: "Finance" },
-  { to: "/admin/maintenance/dues", label: "Dues", icon: "list" as IconName, section: "Finance" },
-  { to: "/admin/payments", label: "Payments", icon: "creditCard" as IconName, section: "Finance" },
-  { to: "/admin/shares", label: "Shares", icon: "database" as IconName, section: "Finance" },
-  { to: "/admin/expenses", label: "Expenses", icon: "receipt" as IconName, section: "Finance" },
-  { to: "/admin/expenses/categories", label: "Expense Categories", icon: "list" as IconName, section: "Finance" },
-  { to: "/admin/income", label: "Other Income", icon: "wallet" as IconName, section: "Finance" },
-  { to: "/admin/reports", label: "Reports", icon: "chart" as IconName, section: "Finance" },
-  { to: "/admin/reports/income-expense", label: "Income & Expense", icon: "pieChart" as IconName, section: "Finance" },
-  { to: "/admin/reports/top-payers", label: "Top Payers", icon: "trendingUp" as IconName, section: "Finance" },
+  { to: "/admin/maintenance/dues", label: "Maintenance Dues", icon: "list" as IconName, section: "Finance", group: "Collections" },
+  { to: "/admin/payments", label: "Payments & Receipts", icon: "creditCard" as IconName, section: "Finance", group: "Collections" },
+  { to: "/admin/shares", label: "Shares", icon: "database" as IconName, section: "Finance", group: "Collections" },
+  { to: "/admin/income", label: "Other Income", icon: "wallet" as IconName, section: "Finance", group: "Collections" },
+  { to: "/admin/expenses", label: "Expenses", icon: "receipt" as IconName, section: "Finance", group: "Expenses" },
+  { to: "/admin/reports", label: "Reports", icon: "chart" as IconName, section: "Finance", group: "Reports", end: true },
+  { to: "/admin/maintenance", label: "Maintenance Setup", icon: "settings" as IconName, section: "Finance", group: "Setup", end: true },
   { to: "/admin/news", label: "News", icon: "megaphone" as IconName, section: "Communication" },
   { to: "/admin/events", label: "Events", icon: "calendar" as IconName, section: "Communication" },
   { to: "/admin/meetings", label: "Meetings", icon: "users" as IconName, section: "Communication" },
@@ -100,6 +91,13 @@ const adminLinks = [
   { to: "/admin/website/contact", label: "Contact & Office Time", icon: "phone" as IconName, section: "Website" },
   { to: "/admin/member-logins", label: "Member Logins", icon: "key" as IconName, section: "Settings" },
 ];
+
+function TabRedirect({ base, tab }: { base: string; tab: string }) {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  params.set("tab", tab);
+  return <Navigate to={`${base}?${params.toString()}`} replace />;
+}
 
 export default function AppRoutes() {
   const { user } = useAuth();
@@ -147,14 +145,14 @@ export default function AppRoutes() {
           <Route path="/admin/payments/new" element={<RecordPayment />} />
           <Route path="/admin/shares" element={<ShareStatus />} />
           <Route path="/admin/expenses" element={<Expenses />} />
-          <Route path="/admin/expenses/categories" element={<ExpenseCategories />} />
+          <Route path="/admin/expenses/categories" element={<TabRedirect base="/admin/expenses" tab="categories" />} />
           <Route path="/admin/income" element={<Incomes />} />
           <Route path="/admin/reports" element={<ReportsIndex />} />
-          <Route path="/admin/reports/pending" element={<PendingReport />} />
-          <Route path="/admin/reports/defaulters" element={<Defaulters />} />
-          <Route path="/admin/reports/collection" element={<CollectionReport />} />
-          <Route path="/admin/reports/income-expense" element={<IncomeExpense />} />
-          <Route path="/admin/reports/top-payers" element={<TopPayers />} />
+          <Route path="/admin/reports/pending" element={<TabRedirect base="/admin/reports" tab="pending" />} />
+          <Route path="/admin/reports/defaulters" element={<TabRedirect base="/admin/reports" tab="defaulters" />} />
+          <Route path="/admin/reports/collection" element={<TabRedirect base="/admin/reports" tab="collection" />} />
+          <Route path="/admin/reports/income-expense" element={<TabRedirect base="/admin/reports" tab="income-expense" />} />
+          <Route path="/admin/reports/top-payers" element={<TabRedirect base="/admin/reports" tab="top-payers" />} />
           <Route path="/admin/house-types" element={<HouseTypes />} />
           <Route path="/admin/tenants" element={<TenantList />} />
           <Route path="/admin/tenants/:id" element={<TenantDetail />} />

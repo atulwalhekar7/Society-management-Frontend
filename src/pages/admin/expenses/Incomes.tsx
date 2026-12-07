@@ -274,7 +274,7 @@ export default function Incomes() {
     <div>
       <PageHeader
         title="Other Income"
-        subtitle={`Showing ${incomes.length} of ${total} income entries`}
+        subtitle="Other income such as hall rent, interest, donations and penalties."
         actions={<Button leftIcon="plus" onClick={openAdd}>Add Income</Button>}
       />
 
