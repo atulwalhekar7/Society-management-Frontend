@@ -152,8 +152,11 @@ export default function Payments() {
         header: "",
         width: "150px",
         render: (row: Payment) => (
-          <div className="flex items-center justify-end gap-2">
-            <Button size="sm" variant="secondary" leftIcon="download" onClick={() => handleDownload(row)}>
+            <div className="flex items-center justify-end gap-2">
+              <Button size="sm" variant="ghost" onClick={() => navigate("/admin/share-updates")}>
+                Share update
+              </Button>
+              <Button size="sm" variant="secondary" leftIcon="download" onClick={() => handleDownload(row)}>
               Receipt
             </Button>
             {row.status === "active" && (

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import * as XLSX from "xlsx";
 import { getErrorMessage } from "@/api/axios";
@@ -22,6 +23,7 @@ const currentFY = (): number => {
 const digitsOnly = (phone: string): string => phone.replace(/\D/g, "");
 
 export default function Defaulters() {
+  const navigate = useNavigate();
   const pq = usePeriodQuery();
   const [rows, setRows] = useState<Defaulter[]>([]);
   const [total, setTotal] = useState(0);
@@ -119,7 +121,10 @@ export default function Defaulters() {
         header: "",
         width: "130px",
         render: (row: Defaulter) => (
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-1.5">
+            <Button size="sm" variant="ghost" onClick={() => navigate("/admin/share-updates")}>
+              Share update
+            </Button>
             <a
               href={whatsappUrl(row)}
               target="_blank"

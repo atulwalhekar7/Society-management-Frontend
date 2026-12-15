@@ -20,6 +20,8 @@ import Loader from "@/components/common/Loader";
 import Modal from "@/components/common/Modal";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import Badge from "@/components/common/Badge";
+import WhatsAppShareModal from "@/components/share/WhatsAppShareModal";
+import { getShareContent } from "@/api/share.api";
 import ImagePicker from "@/components/common/ImagePicker";
 import { fileUrl } from "@/utils/constants";
 import { formatDate } from "@/utils/formatDate";
@@ -51,6 +53,9 @@ export default function NewsManage() {
   });
 
   const [delTarget, setDelTarget] = useState<News | null>(null);
+
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareText, setShareText] = useState("");
 
   useEffect(() => {
     setPage(1);
@@ -112,9 +117,16 @@ export default function NewsManage() {
       fd.append("isPinned", String(form.isPinned));
       if (file) fd.append("image", file);
 
-      if (editing) await updateNews(editing._id, fd);
-      else await createNews(fd);
+      const saved = editing ? await updateNews(editing._id, fd) : await createNews(fd);
+
       toast.success(editing ? "News updated" : "News created");
+      try {
+        const r = await getShareContent("news", saved._id);
+        setShareText(r.text);
+        setShareOpen(true);
+      } catch {
+        // ignore
+      }
       setFormOpen(false);
       load();
     } catch (err) {
@@ -188,8 +200,19 @@ export default function NewsManage() {
         header: "",
         width: "260px",
         render: (row: News) => (
-          <div className="flex items-center justify-end gap-1.5">
-            <Button size="sm" variant="secondary" onClick={() => openEdit(row)}>
+            <div className="flex items-center justify-end gap-1.5">
+              <Button size="sm" variant="ghost" leftIcon="externalLink" onClick={async () => {
+                try {
+                  const r = await getShareContent("news", row._id);
+                  setShareText(r.text);
+                  setShareOpen(true);
+                } catch (e) {
+                  toast.error(getErrorMessage(e));
+                }
+              }}>
+                Share
+              </Button>
+              <Button size="sm" variant="secondary" onClick={() => openEdit(row)}>
               Edit
             </Button>
             <Button size="sm" variant="ghost" onClick={() => togglePublish(row)}>
@@ -298,6 +321,7 @@ export default function NewsManage() {
         onConfirm={confirmDelete}
         onCancel={() => setDelTarget(null)}
       />
+      <WhatsAppShareModal open={shareOpen} text={shareText} onClose={() => setShareOpen(false)} />
     </div>
   );
 }

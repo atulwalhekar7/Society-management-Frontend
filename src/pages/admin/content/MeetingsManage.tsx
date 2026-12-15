@@ -20,6 +20,8 @@ import Loader from "@/components/common/Loader";
 import Modal from "@/components/common/Modal";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import Badge from "@/components/common/Badge";
+import WhatsAppShareModal from "@/components/share/WhatsAppShareModal";
+import { getShareContent } from "@/api/share.api";
 import FilePicker from "@/components/common/FilePicker";
 import { formatDate } from "@/utils/formatDate";
 
@@ -69,6 +71,9 @@ export default function MeetingsManage() {
   });
 
   const [delTarget, setDelTarget] = useState<Meeting | null>(null);
+
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareText, setShareText] = useState("");
 
   useEffect(() => {
     setPage(1);
@@ -149,9 +154,16 @@ export default function MeetingsManage() {
       fd.append("isPublished", String(form.isPublished));
       if (minutesFile) fd.append("minutesFile", minutesFile);
 
-      if (editing) await updateMeeting(editing._id, fd);
-      else await createMeeting(fd);
+      const saved = editing ? await updateMeeting(editing._id, fd) : await createMeeting(fd);
+
       toast.success(editing ? "Meeting updated" : "Meeting created");
+      try {
+        const r = await getShareContent("meeting", saved._id);
+        setShareText(r.text);
+        setShareOpen(true);
+      } catch {
+        // ignore
+      }
       setFormOpen(false);
       load();
     } catch (err) {
@@ -234,8 +246,17 @@ export default function MeetingsManage() {
         header: "",
         width: "260px",
         render: (row: Meeting) => (
-          <div className="flex items-center justify-end gap-1.5">
-            <Button size="sm" variant="secondary" onClick={() => openEdit(row)}>Edit</Button>
+            <div className="flex items-center justify-end gap-1.5">
+              <Button size="sm" variant="ghost" leftIcon="externalLink" onClick={async () => {
+                try {
+                  const r = await getShareContent("meeting", row._id);
+                  setShareText(r.text);
+                  setShareOpen(true);
+                } catch (e) {
+                  toast.error(getErrorMessage(e));
+                }
+              }}>Share</Button>
+              <Button size="sm" variant="secondary" onClick={() => openEdit(row)}>Edit</Button>
             <Button size="sm" variant="ghost" onClick={() => togglePublish(row)}>
               {row.isPublished ? "Unpublish" : "Publish"}
             </Button>
@@ -329,6 +350,7 @@ export default function MeetingsManage() {
         onConfirm={confirmDelete}
         onCancel={() => setDelTarget(null)}
       />
+      <WhatsAppShareModal open={shareOpen} text={shareText} onClose={() => setShareOpen(false)} />
     </div>
   );
 }

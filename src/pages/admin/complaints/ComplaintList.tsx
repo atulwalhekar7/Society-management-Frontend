@@ -20,6 +20,8 @@ import { Textarea } from "@/components/ui/Textarea";
 import { StatCard } from "@/components/ui/StatCard";
 import { DataTable } from "@/components/ui/DataTable";
 import Badge from "@/components/common/Badge";
+import WhatsAppShareModal from "@/components/share/WhatsAppShareModal";
+import { getShareContent } from "@/api/share.api";
 import Loader from "@/components/common/Loader";
 import Modal from "@/components/common/Modal";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -86,6 +88,9 @@ export default function ComplaintList() {
     description: "",
   });
   const [photos, setPhotos] = useState<File[]>([]);
+
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareText, setShareText] = useState("");
 
   useEffect(() => {
     setPage(1);
@@ -249,6 +254,15 @@ export default function ComplaintList() {
         width: "120px",
         render: (r: Complaint) => (
           <div className="flex justify-end">
+            <Button size="sm" variant="ghost" leftIcon="externalLink" onClick={async () => {
+                try {
+                  const res = await getShareContent("complaint", r._id);
+                  setShareText(res.text);
+                  setShareOpen(true);
+                } catch (e) {
+                  toast.error(getErrorMessage(e));
+                }
+            }}>Share</Button>
             <Button size="sm" variant="secondary" onClick={() => openDetail(r)}>View</Button>
           </div>
         ),
@@ -422,6 +436,7 @@ export default function ComplaintList() {
           </div>
         </div>
       </Modal>
+      <WhatsAppShareModal open={shareOpen} text={shareText} onClose={() => setShareOpen(false)} />
     </div>
   );
 }

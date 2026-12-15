@@ -20,6 +20,8 @@ import RecordPayment from "@/pages/admin/maintenance/RecordPayment";
 import Payments from "@/pages/admin/maintenance/Payments";
 import ShareStatus from "@/pages/admin/shares/ShareStatus";
 import ReportsIndex from "@/pages/admin/reports/ReportsIndex";
+import ShareUpdates from "@/pages/admin/share/ShareUpdates";
+import WhatsAppGroups from "@/pages/admin/whatsapp/WhatsAppGroups";
 import Expenses from "@/pages/admin/expenses/Expenses";
 import Incomes from "@/pages/admin/expenses/Incomes";
 import TenantList from "@/pages/admin/tenants/TenantList";
@@ -78,12 +80,14 @@ const adminLinks = [
   { to: "/admin/expenses", label: "Expenses", icon: "receipt" as IconName, section: "Finance", group: "Expenses" },
   { to: "/admin/reports", label: "Reports", icon: "chart" as IconName, section: "Finance", group: "Reports", end: true },
   { to: "/admin/maintenance", label: "Maintenance Setup", icon: "settings" as IconName, section: "Finance", group: "Setup", end: true },
+  { to: "/admin/share-updates", label: "Share Update", icon: "megaphone" as IconName, section: "Finance" },
   { to: "/admin/news", label: "News", icon: "megaphone" as IconName, section: "Communication" },
   { to: "/admin/events", label: "Events", icon: "calendar" as IconName, section: "Communication" },
   { to: "/admin/meetings", label: "Meetings", icon: "users" as IconName, section: "Communication" },
   { to: "/admin/notices", label: "Notices", icon: "bell" as IconName, section: "Communication" },
   { to: "/admin/complaints", label: "Complaints", icon: "alert" as IconName, section: "Communication" },
   { to: "/admin/service-requests", label: "Service Requests", icon: "key" as IconName, section: "Communication" },
+  { to: "/admin/whatsapp-groups", label: "WhatsApp Groups", icon: "users" as IconName, section: "Communication" },
   { to: "/admin/website/banners", label: "Banners", icon: "image" as IconName, section: "Website" },
   { to: "/admin/website/members", label: "Body Members", icon: "user" as IconName, section: "Website" },
   { to: "/admin/website/gallery", label: "Gallery", icon: "image" as IconName, section: "Website" },
@@ -144,6 +148,8 @@ export default function AppRoutes() {
           <Route path="/admin/payments" element={<Payments />} />
           <Route path="/admin/payments/new" element={<RecordPayment />} />
           <Route path="/admin/shares" element={<ShareStatus />} />
+          <Route path="/admin/share-updates" element={<ShareUpdates />} />
+          <Route path="/admin/whatsapp-groups" element={<WhatsAppGroups />} />
           <Route path="/admin/expenses" element={<Expenses />} />
           <Route path="/admin/expenses/categories" element={<TabRedirect base="/admin/expenses" tab="categories" />} />
           <Route path="/admin/income" element={<Incomes />} />
