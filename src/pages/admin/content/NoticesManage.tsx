@@ -8,7 +8,7 @@ import {
   deleteNotice,
   toggleNoticePublish,
 } from "@/api/content.api";
-import type { Notice, NoticeCategory } from "@/types/content.types";
+import type { Notice, NoticeCategory, NoticeVisibility } from "@/types/content.types";
 import { useDebounce } from "@/hooks/useDebounce";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -22,7 +22,6 @@ import ConfirmDialog from "@/components/common/ConfirmDialog";
 import Badge from "@/components/common/Badge";
 import WhatsAppShareModal from "@/components/share/WhatsAppShareModal";
 import { getShareContent } from "@/api/share.api";
-import FilePicker from "@/components/common/FilePicker";
 import { formatDate } from "@/utils/formatDate";
 
 const CATEGORY_OPTIONS = [
@@ -55,7 +54,6 @@ export default function NoticesManage() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Notice | null>(null);
-  const [attachment, setAttachment] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     title: "",
@@ -64,7 +62,7 @@ export default function NoticesManage() {
     isImportant: false,
     publishOn: "",
     expiresOn: "",
-    visibility: "public",
+    visibility: "public" as NoticeVisibility,
     isPublished: false,
   });
 
@@ -102,7 +100,6 @@ export default function NoticesManage() {
 
   const openAdd = () => {
     setEditing(null);
-    setAttachment(null);
     setForm({
       title: "",
       body: "",
@@ -118,7 +115,6 @@ export default function NoticesManage() {
 
   const openEdit = (n: Notice) => {
     setEditing(n);
-    setAttachment(null);
     setForm({
       title: n.title,
       body: n.body || "",
@@ -135,18 +131,18 @@ export default function NoticesManage() {
   const save = async () => {
     setSaving(true);
     try {
-      const fd = new FormData();
-      fd.append("title", form.title.trim());
-      if (form.body.trim()) fd.append("body", form.body.trim());
-      fd.append("category", form.category);
-      fd.append("visibility", form.visibility);
-      fd.append("isImportant", String(form.isImportant));
-      fd.append("isPublished", String(form.isPublished));
-      if (form.publishOn) fd.append("publishOn", form.publishOn);
-      if (form.expiresOn) fd.append("expiresOn", form.expiresOn);
-      if (attachment) fd.append("attachment", attachment);
+      const payload = {
+        title: form.title.trim(),
+        body: form.body.trim(),
+        category: form.category,
+        visibility: form.visibility,
+        isImportant: form.isImportant,
+        isPublished: form.isPublished,
+        ...(form.publishOn ? { publishOn: form.publishOn } : {}),
+        ...(form.expiresOn ? { expiresOn: form.expiresOn } : {}),
+      };
 
-      const saved = editing ? await updateNotice(editing._id, fd) : await createNotice(fd);
+      const saved = editing ? await updateNotice(editing._id, payload) : await createNotice(payload);
 
       toast.success(editing ? "Notice updated" : "Notice created");
       try {
@@ -306,14 +302,13 @@ export default function NoticesManage() {
           <Input label="Title *" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
           <div className="grid gap-4 sm:grid-cols-2">
             <Select label="Category *" options={CATEGORY_OPTIONS} value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value as NoticeCategory }))} />
-            <Select label="Visibility" options={VISIBILITY_OPTIONS} value={form.visibility} onChange={(e) => setForm((f) => ({ ...f, visibility: e.target.value }))} />
+            <Select label="Visibility" options={VISIBILITY_OPTIONS} value={form.visibility} onChange={(e) => setForm((f) => ({ ...f, visibility: e.target.value as NoticeVisibility }))} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Input label="Publish On" type="date" value={form.publishOn} onChange={(e) => setForm((f) => ({ ...f, publishOn: e.target.value }))} />
             <Input label="Expires On" type="date" value={form.expiresOn} onChange={(e) => setForm((f) => ({ ...f, expiresOn: e.target.value }))} />
           </div>
           <Textarea label="Body" rows={5} value={form.body} onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))} />
-          <FilePicker value={editing?.attachment} onChange={setAttachment} label="Attachment (PDF)" accept="pdf" />
           <div className="flex flex-wrap gap-6">
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={form.isImportant} onChange={(e) => setForm((f) => ({ ...f, isImportant: e.target.checked }))} className="h-4 w-4" />

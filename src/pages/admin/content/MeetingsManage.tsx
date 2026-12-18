@@ -22,7 +22,6 @@ import ConfirmDialog from "@/components/common/ConfirmDialog";
 import Badge from "@/components/common/Badge";
 import WhatsAppShareModal from "@/components/share/WhatsAppShareModal";
 import { getShareContent } from "@/api/share.api";
-import FilePicker from "@/components/common/FilePicker";
 import { formatDate } from "@/utils/formatDate";
 
 const todayStr = (): string => new Date().toISOString().split("T")[0];
@@ -55,7 +54,6 @@ export default function MeetingsManage() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Meeting | null>(null);
-  const [minutesFile, setMinutesFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     title: "",
@@ -104,7 +102,6 @@ export default function MeetingsManage() {
 
   const openAdd = () => {
     setEditing(null);
-    setMinutesFile(null);
     setForm({
       title: "",
       type: "general_body",
@@ -122,7 +119,6 @@ export default function MeetingsManage() {
 
   const openEdit = (m: Meeting) => {
     setEditing(m);
-    setMinutesFile(null);
     setForm({
       title: m.title,
       type: m.type,
@@ -141,20 +137,20 @@ export default function MeetingsManage() {
   const save = async () => {
     setSaving(true);
     try {
-      const fd = new FormData();
-      fd.append("title", form.title.trim());
-      fd.append("type", form.type);
-      fd.append("date", form.date);
-      if (form.time.trim()) fd.append("time", form.time.trim());
-      if (form.venue.trim()) fd.append("venue", form.venue.trim());
-      if (form.agenda.trim()) fd.append("agenda", form.agenda.trim());
-      if (form.minutes.trim()) fd.append("minutes", form.minutes.trim());
-      fd.append("attendeesCount", form.attendeesCount || "0");
-      fd.append("status", form.status);
-      fd.append("isPublished", String(form.isPublished));
-      if (minutesFile) fd.append("minutesFile", minutesFile);
+      const payload = {
+        title: form.title.trim(),
+        type: form.type,
+        date: form.date,
+        ...(form.time.trim() ? { time: form.time.trim() } : {}),
+        ...(form.venue.trim() ? { venue: form.venue.trim() } : {}),
+        ...(form.agenda.trim() ? { agenda: form.agenda.trim() } : {}),
+        ...(form.minutes.trim() ? { minutes: form.minutes.trim() } : {}),
+        attendeesCount: Number(form.attendeesCount) || 0,
+        status: form.status,
+        isPublished: form.isPublished,
+      };
 
-      const saved = editing ? await updateMeeting(editing._id, fd) : await createMeeting(fd);
+      const saved = editing ? await updateMeeting(editing._id, payload) : await createMeeting(payload);
 
       toast.success(editing ? "Meeting updated" : "Meeting created");
       try {
@@ -334,7 +330,6 @@ export default function MeetingsManage() {
           </div>
           <Textarea label="Agenda" rows={3} value={form.agenda} onChange={(e) => setForm((f) => ({ ...f, agenda: e.target.value }))} />
           <Textarea label="Minutes" rows={4} value={form.minutes} onChange={(e) => setForm((f) => ({ ...f, minutes: e.target.value }))} />
-          <FilePicker value={editing?.minutesFile} onChange={setMinutesFile} label="Minutes Attachment (PDF)" accept="pdf" />
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={form.isPublished} onChange={(e) => setForm((f) => ({ ...f, isPublished: e.target.checked }))} className="h-4 w-4" />
             Published

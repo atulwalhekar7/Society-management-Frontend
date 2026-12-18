@@ -184,18 +184,13 @@ export const getMeetings = async (q: ContentQuery): Promise<Paginated<Meeting>> 
   return { items: data.meetings, total: data.total, page: data.page, pages: data.pages };
 };
 
-export const createMeeting = async (form: FormData): Promise<Meeting> => {
-  const { data } = await api.post("/admin/meetings", form);
+export const createMeeting = async (payload: Omit<Meeting, "_id" | "createdAt">): Promise<Meeting> => {
+  const { data } = await api.post("/admin/meetings", payload);
   return data.meeting as Meeting;
 };
 
-export const updateMeeting = async (id: string, form: FormData): Promise<Meeting> => {
-  const { data } = await api.put(`/admin/meetings/${id}`, form);
-  return data.meeting as Meeting;
-};
-
-export const updateMeetingMinutes = async (id: string, form: FormData): Promise<Meeting> => {
-  const { data } = await api.put(`/admin/meetings/${id}/minutes`, form);
+export const updateMeeting = async (id: string, payload: Partial<Meeting>): Promise<Meeting> => {
+  const { data } = await api.put(`/admin/meetings/${id}`, payload);
   return data.meeting as Meeting;
 };
 
@@ -215,13 +210,13 @@ export const getNotices = async (q: ContentQuery): Promise<Paginated<Notice>> =>
   return { items: data.notices, total: data.total, page: data.page, pages: data.pages };
 };
 
-export const createNotice = async (form: FormData): Promise<Notice> => {
-  const { data } = await api.post("/admin/notices", form);
+export const createNotice = async (payload: Omit<Notice, "_id" | "createdAt">): Promise<Notice> => {
+  const { data } = await api.post("/admin/notices", payload);
   return data.notice as Notice;
 };
 
-export const updateNotice = async (id: string, form: FormData): Promise<Notice> => {
-  const { data } = await api.put(`/admin/notices/${id}`, form);
+export const updateNotice = async (id: string, payload: Partial<Notice>): Promise<Notice> => {
+  const { data } = await api.put(`/admin/notices/${id}`, payload);
   return data.notice as Notice;
 };
 
