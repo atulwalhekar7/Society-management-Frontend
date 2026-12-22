@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/Button";
 import { Icon, type IconName } from "@/components/ui/icons";
 import Badge from "@/components/common/Badge";
+import ScrollToTop from "@/components/common/ScrollToTop";
 
 interface NavItem {
   to: string;
@@ -57,7 +58,6 @@ export default function PanelLayout({
     .sort((a, b) => b.length - a.length)[0];
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
   const handleLogout = () => {
     logout();
@@ -89,17 +89,48 @@ export default function PanelLayout({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Group links by section
+  const [searchQuery, setSearchQuery] = useState("");
+  const [openGroupId, setOpenGroupId] = useState<string | null>(null);
+
+  const normalizeSection = (section: string) => (section === "Communication" ? "Community" : section);
+
+  const sectionOrder = ["Society", "Finance", "Community", "Website", "Settings"];
+
+  // Group links by section (Dashboard is rendered standalone, so skip "Overview")
   const groupedLinks: Record<string, NavItem[]> = {};
   links.forEach((link) => {
-    const section = link.section || "Overview";
+    const section = normalizeSection(link.section || "Overview");
+    if (section === "Overview") return;
     if (!groupedLinks[section]) groupedLinks[section] = [];
     groupedLinks[section].push(link);
   });
 
-  const sectionOrder = ["Overview", "Society", "Finance", "Communication", "Website", "Settings", "SuperAdmin"];
+  const activeSection = links.find(
+    (l) => bestMatch === l.to || bestMatch.startsWith(l.to + "/")
+  )?.section;
+  const normalizedActiveSection = activeSection ? normalizeSection(activeSection) : null;
 
-  const renderItem = (item: NavItem) => {
+  // Auto-open the group containing the current page (also after refresh)
+  useEffect(() => {
+    setOpenGroupId(normalizedActiveSection);
+  }, [normalizedActiveSection]);
+
+  const getSectionItems = (section: string) => {
+    const items = groupedLinks[section] ?? [];
+    const q = searchQuery.toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (i) => i.label.toLowerCase().includes(q) || i.to.toLowerCase().includes(q)
+    );
+  };
+
+  const handleItemClick = () => {
+    if (window.innerWidth < 1024) {
+      setMobileSidebarOpen(false);
+    }
+  };
+
+  const renderItem = (item: NavItem, indent = false) => {
     const isExactActive = location.pathname === item.to;
     const active = item.to === bestMatch;
     return (
@@ -107,17 +138,23 @@ export default function PanelLayout({
         key={item.to}
         to={item.to}
         end={item.end}
+        onClick={handleItemClick}
         className={`
-            flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all
+            flex items-center gap-3 rounded min-h-[40px] text-sm font-medium transition-colors
+            ${indent ? "pl-9 border-l-2 border-[#2a4663]" : "pl-3"}
             ${active
-              ? "bg-indigo-50 text-indigo-600"
-              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}
+              ? "bg-sidebar-active text-sidebar-active-text"
+              : "text-sidebar-text hover:bg-[#1b3a5a] hover:text-sidebar-name"}
             ${item.disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : ""}
           `}
         aria-current={isExactActive ? "page" : undefined}
         aria-disabled={item.disabled}
       >
-        <Icon name={(item.icon || "file") as IconName} size={18} className="flex-shrink-0" />
+        <Icon
+          name={(item.icon || "file") as IconName}
+          size={18}
+          className={`flex-shrink-0 ${active ? "text-sidebar-active-text" : "text-sidebar-text"}`}
+        />
         {!sidebarCollapsed && (
           <>
             <span className="truncate">{item.label}</span>
@@ -129,7 +166,8 @@ export default function PanelLayout({
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="flex min-h-screen bg-page-bg">
+      <ScrollToTop />
       {/* Mobile overlay */}
       {mobileSidebarOpen && (
         <div
@@ -143,30 +181,30 @@ export default function PanelLayout({
       <aside
         className={`
           fixed lg:static z-50 flex flex-col h-screen lg:h-auto
-          bg-white border-r border-slate-200 transition-all duration-200
+          bg-sidebar border-r border-white/10 transition-all duration-200
           ${sidebarCollapsed ? "w-16" : "w-64"} ${mobileSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         `}
       >
         {/* Sidebar header */}
-        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4 lg:px-5">
+        <div className="flex h-16 items-center justify-between border-b border-white/10 px-4 lg:px-5">
           {!sidebarCollapsed && (
             <div className="flex items-center gap-3 min-w-0">
               {siteLogo ? (
-                <img src={siteLogo} alt="" className="h-8 w-auto rounded-lg" />
+                <img src={siteLogo} alt="" className="h-8 w-auto rounded" />
               ) : (
-                <div className="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center">
-                  <Icon name="building" size={20} className="text-white" />
+                <div className="h-8 w-8 rounded bg-sidebar-text flex items-center justify-center">
+                  <Icon name="building" size={20} className="text-sidebar" />
                 </div>
               )}
               <div className="min-w-0">
-                <p className="truncate font-semibold text-slate-900 text-sm">{siteName || title}</p>
-                <p className="truncate text-xs text-slate-500">{subtitle}</p>
+                <p className="truncate font-semibold text-sidebar-name text-sm">{siteName || title}</p>
+                <p className="truncate text-xs text-sidebar-text">{subtitle}</p>
               </div>
             </div>
           )}
           <button
             onClick={handleSidebarToggle}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded text-sidebar-text hover:bg-white/10 transition-colors lg:hidden"
             aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-expanded={!sidebarCollapsed}
           >
@@ -176,63 +214,82 @@ export default function PanelLayout({
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto p-3 space-y-1" aria-label="Main navigation">
+          <div className="mb-3">
+            <input
+              type="search"
+              placeholder="Search menu"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full rounded-sm bg-white/5 border border-white/10 px-3 py-2 text-xs text-sidebar-text placeholder:text-sidebar-text/60 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#f59e0b]"
+            />
+          </div>
+
+          {/* Dashboard (standalone link) */}
+          <NavLink
+            to="/admin"
+            end
+            onClick={handleItemClick}
+            className={`
+              flex items-center gap-3 rounded min-h-[40px] px-3 text-sm font-medium transition-colors
+              ${bestMatch === "/admin"
+                ? "bg-sidebar-active text-sidebar-active-text"
+                : "text-sidebar-text hover:bg-[#1b3a5a] hover:text-sidebar-name"}
+            `}
+            aria-current={location.pathname === "/admin" ? "page" : undefined}
+          >
+            <Icon name="home" size={18} className={`flex-shrink-0 ${bestMatch === "/admin" ? "text-sidebar-active-text" : "text-sidebar-text"}`} />
+            {!sidebarCollapsed && <span className="truncate">Dashboard</span>}
+          </NavLink>
+
           {sectionOrder
-            .filter((section) => groupedLinks[section]?.length)
+            .filter((section) => {
+              const items = getSectionItems(section);
+              return searchQuery ? items.length > 0 : groupedLinks[section]?.length;
+            })
             .map((section) => {
+              const items = getSectionItems(section);
               const group = sidebarGroups[section];
-              const items = groupedLinks[section];
-              const ungrouped = items.filter((i) => !i.group);
-              const groupNames = Array.from(
-                new Set(items.filter((i) => i.group).map((i) => i.group as string))
-              );
+              const isOpen = !!(openGroupId === section || (searchQuery && items.length > 0));
               return (
                 <div key={section} className={sidebarCollapsed ? "hidden" : "block"}>
-                  <p className="mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    {group?.label || section}
-                  </p>
-                  {ungrouped.map(renderItem)}
-                  {groupNames.map((g) => {
-                    const gKey = `${section}:${g}`;
-                    const isCollapsed = !!collapsedGroups[gKey];
-                    return (
-                      <div key={g}>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setCollapsedGroups((prev) => ({ ...prev, [gKey]: !prev[gKey] }))
-                          }
-                          className="flex w-full items-center gap-1 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition-colors"
-                          aria-expanded={!isCollapsed}
-                        >
-                          <Icon
-                            name={isCollapsed ? "chevronRight" : "chevronDown"}
-                            size={14}
-                            className="flex-shrink-0"
-                          />
-                          <span className="truncate">{g}</span>
-                        </button>
-                        {!isCollapsed && (
-                          <div className="space-y-0.5">
-                            {items.filter((i) => i.group === g).map(renderItem)}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenGroupId(openGroupId === section ? null : section)
+                    }
+                    aria-expanded={isOpen}
+                    className={`
+                      flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-sidebar-text
+                      hover:text-sidebar-name transition-colors
+                      focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#f59e0b] focus-visible:ring-offset-0
+                    `}
+                  >
+                    <Icon
+                      name={isOpen ? "chevronDown" : "chevronRight"}
+                      size={14}
+                      className={`flex-shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                    />
+                    <span className="truncate">{group?.label || section}</span>
+                  </button>
+                  {isOpen && (
+                    <div className="space-y-0.5">
+                      {items.map((item) => renderItem(item, true))}
+                    </div>
+                  )}
                 </div>
               );
             })}
         </nav>
 
         {/* Sidebar footer - View Website */}
-        <div className="border-t border-slate-200 p-3">
+        <div className="border-t border-border p-3">
           {user?.role === "admin" && (
             <button
               onClick={siteSlug ? handleViewWebsite : retrySlug}
               disabled={slugLoading && !siteSlug}
               className={`
-                flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium
-                text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors
+                flex items-center gap-3 w-full px-3 py-2.5 rounded text-sm font-medium
+                text-sidebar-text hover:bg-white/10 hover:text-sidebar-name transition-colors
                 disabled:opacity-60
                 ${sidebarCollapsed ? "justify-center" : ""}
               `}
@@ -252,16 +309,16 @@ export default function PanelLayout({
       {/* Main content */}
       <div className="flex-1 flex flex-col lg:ml-0">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 bg-white/80 backdrop-blur-sm border-b border-slate-200 px-4 py-3 lg:px-6">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 bg-surface border-b border-border px-4 py-3 lg:px-6">
           <div className="flex items-center gap-4">
             <button
               onClick={handleSidebarToggle}
-              className="lg:hidden flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+              className="lg:hidden flex h-9 w-9 items-center justify-center rounded text-sidebar-text hover:bg-black/5 transition-colors"
               aria-label="Open menu"
             >
               <Icon name="menu" size={22} />
             </button>
-            <h1 className="text-lg font-semibold text-slate-900 hidden sm:block">
+            <h1 className="text-lg font-semibold text-heading hidden sm:block">
               {title}
             </h1>
           </div>
@@ -272,7 +329,7 @@ export default function PanelLayout({
               <button
                 onClick={siteSlug ? handleViewWebsite : retrySlug}
                 disabled={slugLoading && !siteSlug}
-                className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors disabled:opacity-60"
+                className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded bg-primary text-primary-text shadow-sm hover:bg-primary-hover disabled:opacity-60"
                 title={slugError && !siteSlug ? "Retry loading website link" : "View Website"}
               >
                 {slugLoading && !siteSlug ? (
@@ -284,8 +341,8 @@ export default function PanelLayout({
               </button>
             )}
 
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100">
-              <span className="text-sm text-slate-700">{user?.name}</span>
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded bg-surface border border-border">
+              <span className="text-sm text-heading">{user?.name}</span>
               <Badge variant={user?.role === "superadmin" ? "indigo" : "blue"}>{user?.role}</Badge>
             </div>
 

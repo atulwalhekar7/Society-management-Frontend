@@ -41,17 +41,18 @@ export function DataTable<T>({
   className = "",
   ...props
 }: DataTableProps<T>) {
+  const shell = "rounded border border-border bg-surface overflow-hidden";
   if (loading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+      <div className={`${shell} ${className}`}>
         <div className="overflow-x-auto">
           <table className="w-full" {...props}>
-            <thead className="bg-slate-50">
+            <thead className="bg-primary/5">
               <tr>
                 {columns.map((col) => (
                   <th
                     key={col.key}
-                    className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 ${col.headerClassName || ""}`}
+                    className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-primary-text ${col.headerClassName || ""}`}
                     style={{ width: col.width }}
                   >
                     {col.header}
@@ -61,10 +62,10 @@ export function DataTable<T>({
             </thead>
             <tbody>
               {Array.from({ length: loadingRows }).map((_, i) => (
-                <tr key={i} className={i % 2 === 0 && striped ? "bg-slate-50" : ""}>
+                <tr key={i} className={i % 2 === 0 ? "bg-black/[0.02]" : ""}>
                   {columns.map((col) => (
                     <td key={col.key} className="px-4 py-3">
-                      <div className="h-4 w-3/4 bg-slate-200 animate-pulse rounded" />
+                      <div className="h-4 w-3/4 bg-black/10 animate-pulse rounded-neu-sm" />
                     </td>
                   ))}
                 </tr>
@@ -78,26 +79,26 @@ export function DataTable<T>({
 
   if (data.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
-        <div className="mx-auto mb-3 rounded-full bg-slate-100 p-3 text-slate-400">
+      <div className={`${shell} p-10 text-center ${className}`}>
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-surface text-muted">
           <Icon name={emptyIcon} size={28} />
         </div>
-        <p className="text-slate-500">{emptyMessage}</p>
+        <p className="text-muted">{emptyMessage}</p>
         {emptyAction && <div className="mt-4">{emptyAction}</div>}
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+    <div className={`${shell} ${className}`}>
       <div className="overflow-x-auto">
         <table className="w-full" {...props}>
-          <thead className="bg-slate-50">
+          <thead className="bg-primary/5">
             <tr>
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 ${col.headerClassName || ""}`}
+                  className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-primary-text ${col.headerClassName || ""}`}
                   style={{ width: col.width }}
                 >
                   {col.header}
@@ -105,14 +106,14 @@ export function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200">
+          <tbody className="divide-y divide-border">
             {data.map((row, rowIndex) => (
               <tr
                 key={keyExtractor(row)}
                 className={`
                   transition-colors
-                  ${striped && rowIndex % 2 === 0 ? "bg-slate-50" : ""}
-                  ${hoverable ? "hover:bg-slate-50" : ""}
+                  ${striped && rowIndex % 2 === 0 ? "bg-black/[0.02]" : ""}
+                  ${hoverable ? "hover:bg-black/5" : ""}
                   ${onRowClick ? "cursor-pointer" : ""}
                 `}
                 onClick={() => onRowClick?.(row)}
@@ -120,7 +121,7 @@ export function DataTable<T>({
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    className={`px-4 py-3 text-sm text-slate-700 ${col.className || ""}`}
+                    className={`px-4 py-3 text-sm text-body ${col.className || ""}`}
                   >
                     {col.render ? col.render(row, rowIndex) : String((row as any)[col.key] ?? "")}
                   </td>

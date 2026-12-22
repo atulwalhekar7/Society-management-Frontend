@@ -14,11 +14,11 @@ export const Skeleton = ({
   className = "",
   ...props
 }: SkeletonProps) => {
-  const baseStyles = "animate-pulse bg-slate-200 rounded";
+  const baseStyles = "animate-pulse bg-black/10 rounded";
   const variantStyles = {
     text: "h-4",
     circular: "rounded-full",
-    rectangular: "rounded-xl",
+    rectangular: "rounded-neu-sm",
   };
 
   return (
@@ -43,7 +43,7 @@ export const SkeletonText = ({ lines = 3, className = "", ...props }: { lines?: 
 SkeletonText.displayName = "SkeletonText";
 
 export const SkeletonCard = ({ className = "", ...props }: { className?: string }) => (
-  <div className={`rounded-2xl border border-slate-200 bg-white p-5 ${className}`} {...props}>
+  <div className={`rounded-neu border border-border bg-surface p-5 shadow-raised ${className}`} {...props}>
     <div className="flex items-start justify-between">
       <div className="space-y-2">
         <Skeleton variant="text" width="40%" />

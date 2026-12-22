@@ -23,8 +23,8 @@ export default function ConfirmDialog({
 }: ConfirmDialogProps) {
   const confirmClass =
     confirmVariant === "indigo"
-      ? "bg-indigo-600 hover:bg-indigo-700"
-      : "bg-red-600 hover:bg-red-700";
+      ? "bg-primary text-primary-text shadow-sm active:shadow-none hover:bg-primary-hover"
+      : "bg-danger text-white shadow-sm active:shadow-none hover:brightness-105";
   return (
     <Modal
       open={open}
@@ -35,7 +35,7 @@ export default function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+            className="rounded-sm bg-surface text-heading border border-border px-4 py-2 text-sm shadow-sm active:shadow-none hover:bg-black/5"
           >
             Cancel
           </button>
@@ -43,14 +43,14 @@ export default function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={`rounded px-4 py-2 text-sm text-white disabled:opacity-60 ${confirmClass}`}
+            className={`rounded-sm px-4 py-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed ${confirmClass}`}
           >
             {loading ? "Deleting..." : confirmText}
           </button>
         </>
       }
     >
-      <p className="text-sm text-gray-600">{message || "Are you sure? This action cannot be undone."}</p>
+      <p className="text-sm text-muted">{message || "Are you sure? This action cannot be undone."}</p>
     </Modal>
   );
 }

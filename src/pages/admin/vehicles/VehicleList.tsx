@@ -116,19 +116,19 @@ export default function VehicleList() {
         key: "house",
         header: "House No",
         render: (row: Vehicle) => (
-          <span className="font-medium text-slate-900">{row.house?.houseNo || "-"}</span>
+          <span className="font-medium text-heading">{row.house?.houseNo || "-"}</span>
         ),
       },
       {
         key: "vehicleNo",
         header: "Vehicle No",
-        render: (row: Vehicle) => <span className="font-medium text-slate-900">{row.vehicleNo}</span>,
+        render: (row: Vehicle) => <span className="font-medium text-heading">{row.vehicleNo}</span>,
       },
       {
         key: "type",
         header: "Type",
         render: (row: Vehicle) => (
-          <span className="inline-flex px-2 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
+          <span className="inline-flex px-2 py-1 rounded-sm text-xs font-medium bg-muted/10 text-muted">
             {typeLabels[row.type] || row.type}
           </span>
         ),
@@ -138,23 +138,23 @@ export default function VehicleList() {
         header: "Make / Model",
         render: (row: Vehicle) => (
           <div>
-            <p className="text-slate-700">{row.make || "-"}</p>
-            {row.vehicleModel && <p className="text-xs text-slate-500">{row.vehicleModel}</p>}
+            <p className="text-body">{row.make || "-"}</p>
+            {row.vehicleModel && <p className="text-xs text-muted">{row.vehicleModel}</p>}
           </div>
         ),
       },
       {
         key: "colour",
         header: "Colour",
-        render: (row: Vehicle) => <span className="text-slate-700">{row.colour || "-"}</span>,
+        render: (row: Vehicle) => <span className="text-body">{row.colour || "-"}</span>,
       },
       {
         key: "owner",
         header: "Owner",
         render: (row: Vehicle) => (
           <div className="text-sm">
-            <p className="font-medium text-slate-900">{row.ownerType === "owner" ? "Owner" : "Tenant"}</p>
-            <p className="text-xs text-slate-500">{row.ownerRefId}</p>
+            <p className="font-medium text-heading">{row.ownerType === "owner" ? "Owner" : "Tenant"}</p>
+            <p className="text-xs text-muted">{row.ownerRefId}</p>
           </div>
         ),
       },
@@ -163,8 +163,8 @@ export default function VehicleList() {
         header: "Status",
         render: (row: Vehicle) => (
           <span
-            className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${
-              row.isActive ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"
+            className={`inline-flex px-2 py-1 rounded-sm text-xs font-medium ${
+              row.isActive ? "bg-success/10 text-success" : "bg-muted/10 text-muted"
             }`}
           >
             {row.isActive ? "Active" : "Inactive"}
@@ -179,7 +179,7 @@ export default function VehicleList() {
           <div className="flex items-center justify-center gap-1">
             <button
               onClick={() => openEdit(row)}
-              className="p-1 text-slate-400 hover:text-indigo-600 transition-colors"
+              className="p-1 text-muted hover:text-primary transition-colors"
               aria-label="Edit"
             >
               <Icon name="edit" size={16} />
@@ -189,7 +189,7 @@ export default function VehicleList() {
                 setDeletingVehicle(row);
                 setDeleteOpen(true);
               }}
-              className="p-1 text-slate-400 hover:text-red-600 transition-colors"
+              className="p-1 text-muted hover:text-danger transition-colors"
               aria-label="Delete"
             >
               <Icon name="trash" size={16} />
@@ -259,12 +259,12 @@ export default function VehicleList() {
       />
 
       <div className="mt-4 flex items-center justify-between">
-        <p className="text-sm text-slate-500">{total} vehicles</p>
+        <p className="text-sm text-muted">{total} vehicles</p>
         <div className="flex gap-2">
           <Button variant="secondary" size="sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>
             Previous
           </Button>
-          <span className="flex items-center px-3 text-sm text-slate-600">
+          <span className="flex items-center px-3 text-sm text-muted">
             Page {page} of {pages}
           </span>
           <Button variant="secondary" size="sm" onClick={() => setPage((p) => Math.min(pages, p + 1))} disabled={page === pages}>

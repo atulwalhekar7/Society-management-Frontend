@@ -3,12 +3,13 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { SocietyProvider, useSociety } from "@/context/SocietyContext";
 import { fileUrl } from "@/utils/constants";
 import Loader from "@/components/common/Loader";
+import ScrollToTop from "@/components/common/ScrollToTop";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-md px-3 py-2 text-sm font-medium transition-colors ${
     isActive
-      ? "bg-indigo-50 text-indigo-700"
-      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+      ? "bg-primary text-white"
+      : "text-muted hover:bg-black/5 hover:text-foreground"
   }`;
 
 function Shell() {
@@ -17,7 +18,7 @@ function Shell() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+      <div className="flex min-h-screen items-center justify-center bg-surface">
         <Loader />
       </div>
     );
@@ -25,18 +26,18 @@ function Shell() {
 
   if (notFound || !society) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-gray-50 px-4 text-center">
-        <h1 className="text-2xl font-semibold text-gray-900">Society not found</h1>
-        <p className="text-gray-500">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-surface px-4 text-center">
+        <h1 className="text-2xl font-semibold text-foreground">Society not found</h1>
+        <p className="text-muted">
           The society you are looking for does not exist or is not active.
         </p>
-        <Link
-          to="/"
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-        >
-          Go to home
-        </Link>
-      </div>
+          <Link
+            to="/login"
+            className="ml-2 rounded-md border border-border px-3 py-2 text-sm font-medium text-muted hover:bg-black/5"
+          >
+            Admin Login
+          </Link>
+        </div>
     );
   }
 
@@ -56,8 +57,9 @@ function Shell() {
   const logo = fileUrl(society.logo);
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
-      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/90 backdrop-blur">
+    <div className="flex min-h-screen flex-col bg-surface">
+      <ScrollToTop />
+      <header className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link to={base} className="flex items-center gap-3">
             {logo ? (
@@ -67,11 +69,11 @@ function Shell() {
                 className="h-10 w-10 rounded-full object-cover"
               />
             ) : (
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-lg font-semibold text-white">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-lg font-semibold text-white">
                 {society.name.charAt(0).toUpperCase()}
               </span>
             )}
-            <span className="text-lg font-semibold text-gray-900">{society.name}</span>
+            <span className="text-lg font-semibold text-foreground">{society.name}</span>
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex">
@@ -82,7 +84,7 @@ function Shell() {
             ))}
             <Link
               to="/login"
-              className="ml-2 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100"
+              className="ml-2 rounded-md border border-border px-3 py-2 text-sm font-medium text-muted hover:bg-black/5"
             >
               Admin Login
             </Link>
@@ -91,7 +93,7 @@ function Shell() {
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
-            className="rounded-md p-2 text-gray-600 hover:bg-gray-100 md:hidden"
+            className="rounded-md p-2 text-muted hover:bg-black/5 md:hidden"
             aria-label="Toggle menu"
           >
             <svg
@@ -111,7 +113,7 @@ function Shell() {
         </div>
 
         {menuOpen && (
-          <nav className="flex flex-col gap-1 border-t border-gray-200 px-4 py-2 md:hidden">
+          <nav className="flex flex-col gap-1 border-t border-border px-4 py-2 md:hidden">
             {links.map((l) => (
               <NavLink
                 key={l.to}
@@ -125,7 +127,7 @@ function Shell() {
             ))}
             <Link
               to="/login"
-              className="rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100"
+              className="rounded-md border border-border px-3 py-2 text-sm font-medium text-muted hover:bg-black/5"
               onClick={() => setMenuOpen(false)}
             >
               Admin Login
@@ -138,14 +140,14 @@ function Shell() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-gray-200 bg-white">
-        <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-sm text-gray-600">
-          <p className="font-medium text-gray-900">{society.name}</p>
-          {society.address && <p>{society.address}</p>}
+      <footer className="border-t border-border bg-surface">
+        <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-sm text-muted">
+          <p className="font-medium text-foreground">{society.name}</p>
+          {society.address && <p className="text-muted">{society.address}</p>}
           {society.contact?.phone && (
             <p>
               Phone:{" "}
-              <a className="text-indigo-600 hover:underline" href={`tel:${society.contact.phone}`}>
+              <a className="text-primary hover:underline" href={`tel:${society.contact.phone}`}>
                 {society.contact.phone}
               </a>
             </p>
@@ -154,7 +156,7 @@ function Shell() {
             <p>
               Email:{" "}
               <a
-                className="text-indigo-600 hover:underline"
+                className="text-primary hover:underline"
                 href={`mailto:${society.contact.email}`}
               >
                 {society.contact.email}

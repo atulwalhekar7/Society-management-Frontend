@@ -57,7 +57,7 @@ export default function AdminDashboard() {
               label="Total Houses"
               value={stats.total}
               icon="home"
-              color="indigo"
+              color="primary"
               subtext={`${stats.withoutOwner} without owner`}
             />
             <StatCard
@@ -70,28 +70,28 @@ export default function AdminDashboard() {
               label="Rented"
               value={stats.rented}
               icon="key"
-              color="blue"
+              color="amber"
             />
             <StatCard
               label="Vacant"
               value={stats.vacant}
               icon="home"
-              color="amber"
+              color="red"
             />
           </div>
 
           <Card className="mb-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <p className="font-medium text-slate-900">Your Public Website</p>
+                <p className="font-medium text-foreground">Your Public Website</p>
                 {slugLoading && !websiteUrl ? (
-                  <p className="mt-1 text-sm text-slate-500">Loading website link…</p>
+                  <p className="mt-1 text-sm text-muted">Loading website link…</p>
                 ) : websiteUrl ? (
-                  <p className="mt-1 text-sm text-slate-500 font-mono break-all">{websiteUrl}</p>
+                  <p className="mt-1 text-sm text-muted font-mono break-all">{websiteUrl}</p>
                 ) : (
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-sm text-muted">
                     Website link unavailable.{" "}
-                    <button onClick={retrySlug} className="text-indigo-600 hover:underline">
+                    <button onClick={retrySlug} className="text-primary-text hover:underline">
                       Retry
                     </button>
                   </p>
@@ -120,16 +120,16 @@ export default function AdminDashboard() {
 
           <Card>
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-slate-900">Houses by Type</h3>
+              <h3 className="text-lg font-semibold text-foreground">Houses by Type</h3>
             </div>
             {stats.byType.length === 0 ? (
               <EmptyState icon="chart" title="No house types yet" description="Create house types to see distribution here." />
             ) : (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mt-4">
                 {stats.byType.map((t) => (
-                  <div key={t.code} className="rounded-xl bg-slate-50 p-4">
-                    <p className="text-sm text-slate-500">{t.code}</p>
-                    <p className="mt-1 text-2xl font-semibold text-slate-900">{t.count}</p>
+                  <div key={t.code} className="rounded-neu-sm bg-surface p-4">
+                    <p className="text-sm text-muted">{t.code}</p>
+                    <p className="mt-1 text-2xl font-semibold text-foreground">{t.count}</p>
                   </div>
                 ))}
               </div>

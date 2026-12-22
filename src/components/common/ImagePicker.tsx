@@ -42,13 +42,13 @@ export default function ImagePicker({ value, onChange, label = "Image" }: Props)
 
   return (
     <div>
-      <label className="mb-1 block text-sm font-medium">{label}</label>
+      <label className="mb-1 block text-sm font-medium text-foreground">{label}</label>
       <div className="flex items-center gap-3">
-        <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded border bg-gray-50">
+        <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-neu-sm border border-border bg-surface">
           {preview ? (
             <img src={preview} alt="preview" className="h-full w-full object-cover" />
           ) : (
-            <span className="text-xs text-gray-400">No image</span>
+            <span className="text-xs text-muted">No image</span>
           )}
         </div>
         <input
@@ -56,7 +56,7 @@ export default function ImagePicker({ value, onChange, label = "Image" }: Props)
           type="file"
           accept="image/jpeg,image/png,image/webp,image/gif"
           onChange={(e) => handle(e.target.files?.[0])}
-          className="text-sm"
+          className="text-sm text-muted"
         />
       </div>
     </div>

@@ -16,9 +16,9 @@ export const Card = ({
   return (
     <div
       className={`
-        rounded-2xl bg-white shadow-sm border border-slate-200
+        rounded border border-border bg-surface shadow-card
         ${padded ? "p-5" : ""}
-        ${hover ? "hover:shadow-md hover:border-slate-300 transition-shadow transition-colors" : ""}
+        ${hover ? "hover:shadow-card transition-shadow duration-150" : ""}
         ${className}
       `}
       {...props}
@@ -43,7 +43,7 @@ export const CardTitle = ({
   children,
   className = "",
 }: { children: ReactNode; className?: string }) => (
-  <h3 className={`text-lg font-semibold text-slate-900 ${className}`}>{children}</h3>
+  <h3 className={`text-lg font-semibold text-heading ${className}`}>{children}</h3>
 );
 
 CardTitle.displayName = "CardTitle";
@@ -52,7 +52,7 @@ export const CardDescription = ({
   children,
   className = "",
 }: { children: ReactNode; className?: string }) => (
-  <p className={`mt-1 text-sm text-slate-500 ${className}`}>{children}</p>
+  <p className={`mt-1 text-sm text-muted ${className}`}>{children}</p>
 );
 
 CardDescription.displayName = "CardDescription";

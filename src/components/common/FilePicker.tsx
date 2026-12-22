@@ -68,15 +68,15 @@ export default function FilePicker({ value, onChange, label = "File", accept = "
 
   return (
     <div>
-      <label className="mb-1 block text-sm font-medium">{label}</label>
+      <label className="mb-1 block text-sm font-medium text-foreground">{label}</label>
       <div className="flex items-center gap-3">
-        <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded border bg-gray-50">
+        <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-neu-sm border border-border bg-surface">
           {preview && !isPdf ? (
             <img src={preview} alt="preview" className="h-full w-full object-cover" />
           ) : preview ? (
-            <span className="px-1 text-center text-[10px] font-medium text-red-600">PDF</span>
+            <span className="px-1 text-center text-[10px] font-medium text-danger">PDF</span>
           ) : (
-            <span className="text-xs text-gray-400">No file</span>
+            <span className="text-xs text-muted">No file</span>
           )}
         </div>
         <div className="flex flex-col gap-1">
@@ -85,9 +85,9 @@ export default function FilePicker({ value, onChange, label = "File", accept = "
             type="file"
             accept={acceptAttr(accept)}
             onChange={(e) => handle(e.target.files?.[0])}
-            className="text-sm"
+            className="text-sm text-muted"
           />
-          {currentName && <span className="max-w-[12rem] truncate text-xs text-gray-400">{currentName}</span>}
+          {currentName && <span className="max-w-[12rem] truncate text-xs text-muted">{currentName}</span>}
         </div>
       </div>
     </div>

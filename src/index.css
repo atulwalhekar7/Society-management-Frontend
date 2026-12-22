@@ -1,7 +1,85 @@
 @import "tailwindcss";
+
+@theme {
+  /* Sidebar (navy) */
+  --color-sidebar: #0f2942;
+  --color-sidebar-text: #c6d6e6;
+  --color-sidebar-name: #ffffff;
+  --color-sidebar-active: #f59e0b;
+  --color-sidebar-active-text: #1f1300;
+
+  /* Page & surfaces */
+  --color-page-bg: #f3f6f9;
+  --color-surface: #ffffff;
+  --color-border: #e6edf4;
+
+  /* Text */
+  --color-heading: #0f2942;
+  --color-body: #1f2937;
+  --color-muted: #4b5563;
+
+  /* Primary buttons (amber) */
+  --color-primary: #f59e0b;
+  --color-primary-text: #1f1300;
+  --color-primary-hover: #d97706;
+
+  /* Secondary buttons */
+  --color-secondary-text: #0f2942;
+
+  /* Focus outline */
+  --color-focus: #0f2942;
+  --color-focus-sidebar: #f59e0b;
+
+  /* Status colors (keep by meaning) */
+  --color-success: #166534;
+  --color-warning: #92400e;
+  --color-danger: #b91c1c;
+
+  /* Flat shadows (cards only) */
+  --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+
+  /* Radii */
+  --radius: 8px;
+  --radius-sm: 6px;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-page-bg);
+  }
+  body {
+    color: var(--color-body);
+  }
+}
+
 @media print {
-  aside, header, .no-print { display: none !important; }
-  main { padding: 0 !important; }
-  body { background: #ffffff; }
-  .print-block { box-shadow: none !important; border-color: #e2e8f0 !important; }
+  html,
+  body {
+    background-color: #ffffff !important;
+  }
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+  }
+  .bg-surface,
+  .bg-primary,
+  .bg-success,
+  .bg-warning,
+  .bg-danger {
+    background-color: #ffffff !important;
+  }
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  .print-block {
+    box-shadow: none !important;
+    border-color: #e2e8f0 !important;
+  }
 }

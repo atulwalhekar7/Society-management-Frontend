@@ -4,11 +4,16 @@ import { Icon, type IconName } from "./icons";
 export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
 
+const focus = "focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
 const variantStyles: Record<ButtonVariant, string> = {
-  primary: "bg-indigo-600 text-white hover:bg-indigo-700 focus:ring-indigo-500",
-  secondary: "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 focus:ring-slate-500",
-  danger: "bg-red-600 text-white hover:bg-red-700 focus:ring-red-500",
-  ghost: "text-slate-600 hover:bg-slate-100 focus:ring-slate-500",
+  primary:
+    "bg-primary text-primary-text hover:bg-primary-hover shadow-sm active:shadow-none",
+  secondary:
+    "bg-surface text-secondary-text border border-secondary-text shadow-sm active:shadow-none hover:bg-black/5",
+  danger: "bg-danger text-white shadow-sm active:shadow-none hover:brightness-105",
+  ghost:
+    "bg-surface text-muted shadow-sm active:shadow-none hover:bg-black/5 hover:text-heading",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
@@ -44,9 +49,9 @@ export const Button = ({
       type="button"
       disabled={isDisabled}
       className={`
-        inline-flex items-center justify-center gap-2 font-medium rounded-xl
-        transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2
-        disabled:opacity-50 disabled:cursor-not-allowed
+        inline-flex items-center justify-center gap-2 font-medium rounded
+        transition-all duration-150 ${focus}
+        disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none
         ${variantStyles[variant]} ${sizeStyles[size]} ${fullWidth ? "w-full" : ""} ${className}
       `}
       {...props}

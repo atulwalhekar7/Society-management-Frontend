@@ -1,6 +1,11 @@
 import type { InputHTMLAttributes } from "react";
 import { Icon, type IconName } from "./icons";
 
+const field =
+  "w-full rounded-sm bg-surface border border-border px-3 py-2.5 text-sm text-body placeholder:text-muted transition-colors duration-150 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50 disabled:cursor-not-allowed";
+
+const errorField = "border-danger text-danger";
+
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   hint?: string;
@@ -28,46 +33,38 @@ export const Input = ({
   return (
     <div className={fullWidth ? "w-full" : ""}>
       {label && (
-        <label htmlFor={inputId} className="mb-1.5 block text-sm font-medium text-slate-700">
+        <label htmlFor={inputId} className="mb-1.5 block text-sm font-medium text-heading">
           {label}
         </label>
       )}
       <div className="relative">
         {leftIcon && (
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted">
             <Icon name={leftIcon} size={18} />
           </div>
         )}
         <input
           id={inputId}
-          className={`
-            w-full rounded-xl border bg-white
-            transition-colors
-            placeholder:text-slate-400
-            focus:outline-none focus:ring-2 focus:ring-offset-0
-            ${leftIcon ? "pl-10" : "pl-4"} ${rightIcon ? "pr-10" : "pr-4"} py-2.5 text-sm
-            ${error
-              ? "border-red-300 text-red-900 focus:border-red-500 focus:ring-red-200"
-              : "border-slate-300 focus:border-indigo-500 focus:ring-indigo-200"}
-            ${className}
-          `}
+          className={`${field} ${leftIcon ? "pl-10" : ""} ${rightIcon ? "pr-10" : ""} ${
+            error ? errorField : ""
+          } ${className}`}
           aria-invalid={error ? "true" : "false"}
           aria-describedby={error ? errorId : hint ? hintId : undefined}
           {...props}
         />
         {rightIcon && (
-          <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+          <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-muted">
             <Icon name={rightIcon} size={18} />
           </div>
         )}
       </div>
       {error && (
-        <p id={errorId} className="mt-1.5 text-sm text-red-600" role="alert">
+        <p id={errorId} className="mt-1.5 text-sm text-danger" role="alert">
           {error}
         </p>
       )}
       {hint && !error && (
-        <p id={hintId} className="mt-1.5 text-sm text-slate-500">
+        <p id={hintId} className="mt-1.5 text-sm text-muted">
           {hint}
         </p>
       )}

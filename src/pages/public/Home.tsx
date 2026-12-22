@@ -28,7 +28,7 @@ function initials(name: string): string {
 function MemberCard({ member }: { member: BodyMember }) {
   const photo = fileUrl(member.photo);
   return (
-    <div className="flex flex-col items-center rounded-lg bg-white p-4 text-center shadow">
+    <div className="flex flex-col items-center rounded-lg bg-surface p-4 text-center shadow-raised-sm">
       {photo ? (
         <img
           src={photo}
@@ -36,14 +36,14 @@ function MemberCard({ member }: { member: BodyMember }) {
           className="h-20 w-20 rounded-full object-cover"
         />
       ) : (
-        <span className="flex h-20 w-20 items-center justify-center rounded-full bg-indigo-100 text-xl font-semibold text-indigo-700">
+        <span className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 text-xl font-semibold text-primary-text">
           {initials(member.name)}
         </span>
       )}
-      <p className="mt-3 font-medium text-gray-900">{member.name}</p>
-      <p className="text-sm text-gray-500">{member.designation}</p>
-      {member.phone && <p className="text-xs text-gray-400">{member.phone}</p>}
-      {member.email && <p className="text-xs text-gray-400">{member.email}</p>}
+      <p className="mt-3 font-medium text-foreground">{member.name}</p>
+      <p className="text-sm text-muted">{member.designation}</p>
+      {member.phone && <p className="text-xs text-muted">{member.phone}</p>}
+      {member.email && <p className="text-xs text-muted">{member.email}</p>}
     </div>
   );
 }
@@ -62,10 +62,10 @@ function BannerCarousel({ banners, name }: { banners: Banner[]; name: string }) 
 
   if (banners.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-center text-white sm:h-80">
-        <h1 className="px-4 text-3xl font-bold sm:text-4xl">{name}</h1>
-        <p className="mt-2 text-indigo-100">Welcome to our society website</p>
-      </div>
+    <div className="flex h-64 flex-col items-center justify-center rounded-xl bg-primary text-center text-white sm:h-80">
+      <h1 className="px-4 text-3xl font-bold sm:text-4xl">{name}</h1>
+      <p className="mt-2 text-white/90">Welcome to our society website</p>
+    </div>
     );
   }
 
@@ -93,7 +93,7 @@ function BannerCarousel({ banners, name }: { banners: Banner[]; name: string }) 
       <button
         type="button"
         onClick={() => go(-1)}
-        className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 px-3 py-1 text-gray-800 hover:bg-white"
+        className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 px-3 py-1 text-foreground hover:bg-white"
         aria-label="Previous"
       >
         &#8249;
@@ -101,7 +101,7 @@ function BannerCarousel({ banners, name }: { banners: Banner[]; name: string }) 
       <button
         type="button"
         onClick={() => go(1)}
-        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 px-3 py-1 text-gray-800 hover:bg-white"
+        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 px-3 py-1 text-foreground hover:bg-white"
         aria-label="Next"
       >
         &#8250;
@@ -170,30 +170,30 @@ export default function Home() {
       {society.about && (
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-gray-900">About</h2>
+          <h2 className="text-xl font-semibold text-foreground">About</h2>
             <Link
               to={`/s/${society.slug}/about`}
-              className="text-sm text-indigo-600 hover:underline"
+              className="text-sm text-primary hover:underline"
             >
               Read more
             </Link>
           </div>
-          <p className="whitespace-pre-line text-gray-600">{society.about}</p>
+          <p className="whitespace-pre-line text-muted">{society.about}</p>
         </section>
       )}
 
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-gray-900">Body Members</h2>
+          <h2 className="text-xl font-semibold text-foreground">Body Members</h2>
           <Link
             to={`/s/${society.slug}/members`}
-            className="text-sm text-indigo-600 hover:underline"
+            className="text-sm text-primary hover:underline"
           >
             View all
           </Link>
         </div>
         {members.length === 0 ? (
-          <p className="text-gray-500">No members listed yet.</p>
+          <p className="text-muted">No members listed yet.</p>
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {members.slice(0, 4).map((m) => (
@@ -205,25 +205,25 @@ export default function Home() {
 
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-gray-900">Gallery</h2>
+          <h2 className="text-xl font-semibold text-foreground">Gallery</h2>
           <Link
             to={`/s/${society.slug}/gallery`}
-            className="text-sm text-indigo-600 hover:underline"
+            className="text-sm text-primary hover:underline"
           >
             View all
           </Link>
         </div>
         {albums.length === 0 ? (
-          <p className="text-gray-500">No albums yet.</p>
+          <p className="text-muted">No albums yet.</p>
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {albums.slice(0, 4).map((a) => (
               <Link
                 key={a._id}
                 to={`/s/${society.slug}/gallery/${a._id}`}
-                className="group overflow-hidden rounded-lg bg-white shadow"
+                className="group overflow-hidden rounded-lg bg-surface shadow-raised-sm"
               >
-                <div className="h-32 w-full bg-gray-100">
+                <div className="h-32 w-full bg-black/5">
                   {fileUrl(a.coverImage) ? (
                     <img
                       src={fileUrl(a.coverImage)}
@@ -233,10 +233,10 @@ export default function Home() {
                   ) : null}
                 </div>
                 <div className="p-3">
-                  <p className="font-medium text-gray-900 group-hover:text-indigo-600">
+                  <p className="font-medium text-foreground group-hover:text-primary">
                     {a.title}
                   </p>
-                  <p className="text-xs text-gray-400">{a.imageCount} photos</p>
+                  <p className="text-xs text-muted">{a.imageCount} photos</p>
                 </div>
               </Link>
             ))}
@@ -247,66 +247,66 @@ export default function Home() {
       {notices.length > 0 && (
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-gray-900">Notices</h2>
-            <Link to={`/s/${society.slug}/notices`} className="text-sm text-indigo-600 hover:underline">
-              View all
-            </Link>
-          </div>
-          <div className="space-y-2">
-            {notices.slice(0, 3).map((n) => (
-              <div key={n._id} className={`rounded-lg bg-white p-3 shadow ${n.isImportant ? "border-l-4 border-amber-400" : ""}`}>
-                <p className="font-medium text-gray-900">{n.title}</p>
-                <p className="text-xs text-gray-400">
-                  {n.publishOn ? formatDate(n.publishOn) : ""}
-                </p>
-              </div>
-            ))}
-          </div>
+          <h2 className="text-xl font-semibold text-foreground">Notices</h2>
+          <Link to={`/s/${society.slug}/notices`} className="text-sm text-primary hover:underline">
+            View all
+          </Link>
+        </div>
+        <div className="space-y-2">
+          {notices.slice(0, 3).map((n) => (
+            <div key={n._id} className={`rounded-lg bg-surface p-3 shadow-raised-sm ${n.isImportant ? "border-l-4 border-highlight" : ""}`}>
+              <p className="font-medium text-foreground">{n.title}</p>
+              <p className="text-xs text-muted">
+                {n.publishOn ? formatDate(n.publishOn) : ""}
+              </p>
+            </div>
+          ))}
+        </div>
         </section>
       )}
 
       {news.length > 0 && (
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-gray-900">News</h2>
-            <Link to={`/s/${society.slug}/news`} className="text-sm text-indigo-600 hover:underline">
-              View all
+          <h2 className="text-xl font-semibold text-foreground">News</h2>
+          <Link to={`/s/${society.slug}/news`} className="text-sm text-primary hover:underline">
+            View all
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {news.map((n) => (
+            <Link key={n._id} to={`/s/${society.slug}/news/${n._id}`} className="group rounded-lg bg-surface p-4 shadow-raised-sm">
+              <p className="text-xs text-muted">{formatDate(n.date)}</p>
+              <p className="mt-1 font-medium text-foreground group-hover:text-primary">{n.title}</p>
+              {n.summary && <p className="mt-1 line-clamp-2 text-sm text-muted">{n.summary}</p>}
             </Link>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {news.map((n) => (
-              <Link key={n._id} to={`/s/${society.slug}/news/${n._id}`} className="group rounded-lg bg-white p-4 shadow">
-                <p className="text-xs text-gray-400">{formatDate(n.date)}</p>
-                <p className="mt-1 font-medium text-gray-900 group-hover:text-indigo-600">{n.title}</p>
-                {n.summary && <p className="mt-1 line-clamp-2 text-sm text-gray-500">{n.summary}</p>}
-              </Link>
-            ))}
-          </div>
+          ))}
+        </div>
         </section>
       )}
 
       {events.length > 0 && (
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-gray-900">Upcoming Events</h2>
-            <Link to={`/s/${society.slug}/events`} className="text-sm text-indigo-600 hover:underline">
-              View all
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {events.map((e) => (
-              <div key={e._id} className="rounded-lg bg-white p-4 shadow">
-                <p className="text-xs font-medium text-indigo-600">{formatDate(e.date)}</p>
-                <p className="mt-1 font-medium text-gray-900">{e.title}</p>
-                <p className="text-sm text-gray-500">{[e.time, e.venue].filter(Boolean).join(" · ") || "Details coming soon"}</p>
-              </div>
-            ))}
-          </div>
+          <h2 className="text-xl font-semibold text-foreground">Upcoming Events</h2>
+          <Link to={`/s/${society.slug}/events`} className="text-sm text-primary hover:underline">
+            View all
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {events.map((e) => (
+            <div key={e._id} className="rounded-lg bg-surface p-4 shadow-raised-sm">
+              <p className="text-xs font-medium text-primary">{formatDate(e.date)}</p>
+              <p className="mt-1 font-medium text-foreground">{e.title}</p>
+              <p className="text-sm text-muted">{[e.time, e.venue].filter(Boolean).join(" · ") || "Details coming soon"}</p>
+            </div>
+          ))}
+        </div>
         </section>
       )}
 
       {notices.length === 0 && news.length === 0 && events.length === 0 && (
-        <section className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4 text-center text-sm text-gray-400">
+        <section className="rounded-lg border border-dashed border-border bg-surface p-4 text-center text-sm text-muted">
           Updates will appear here soon
         </section>
       )}

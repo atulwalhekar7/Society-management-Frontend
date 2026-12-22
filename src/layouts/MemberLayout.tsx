@@ -3,6 +3,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
 import Badge from "@/components/common/Badge";
+import ScrollToTop from "@/components/common/ScrollToTop";
 
 interface Tab {
   to: string;
@@ -37,16 +38,17 @@ export default function MemberLayout() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <div className="flex min-h-screen flex-col bg-surface">
+      <ScrollToTop />
+      <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary">
               <Icon name="building" size={20} className="text-white" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-slate-900">Member Portal</p>
-              <p className="text-xs text-slate-500">{user?.name}</p>
+              <p className="text-sm font-semibold text-foreground">Member Portal</p>
+              <p className="text-xs text-muted">{user?.name}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -69,8 +71,8 @@ export default function MemberLayout() {
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                     isActive
-                      ? "bg-indigo-50 text-indigo-600"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      ? "bg-primary text-white"
+                      : "text-muted hover:bg-black/5 hover:text-foreground"
                   }`
                 }
               >
@@ -87,7 +89,7 @@ export default function MemberLayout() {
       </div>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface md:hidden"
         aria-label="Member bottom navigation"
       >
         <div className="grid grid-cols-8">
@@ -98,7 +100,7 @@ export default function MemberLayout() {
               end={t.end}
               className={({ isActive }) =>
                 `flex flex-col items-center justify-center gap-1 py-2 text-[10px] font-medium ${
-                  isActive ? "text-indigo-600" : "text-slate-500"
+                  isActive ? "text-primary" : "text-muted"
                 }`
               }
             >
